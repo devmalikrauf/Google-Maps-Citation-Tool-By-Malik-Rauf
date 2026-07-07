@@ -136,8 +136,8 @@ function isPointInGeoJSON(lat, lng, geojson) {
 
 // Initialize Map
 function initMap() {
-    const lat = parseFloat(inputLat.value) || 46.1680;
-    const lng = parseFloat(inputLng.value) || 8.7990;
+    const lat = parseFloat(inputLat.value) || 40.7128;
+    const lng = parseFloat(inputLng.value) || -74.0060;
 
     // CartoDB Positron light map layer
     const baseLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
@@ -1053,7 +1053,7 @@ function registerEvents() {
 window.addEventListener('DOMContentLoaded', () => {
     // Populate dummy keywords if empty
     if (!inputKeywords.value) {
-        inputKeywords.value = "flight school\npilot training\ncommercial flight school\naviation academy\nbecome a pilot\nlearn to fly";
+        inputKeywords.value = "seo services\ndigital marketing\nweb design\nlocal business marketing\nseo consultant";
     }
     
     initMap();
