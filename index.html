@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoStack - Local SEO Map Pattern Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation & Inputs -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="logo-icon"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                </div>
+                <div>
+                    <h1>GeoStack</h1>
+                    <span class="subtitle">Local SEO My Map Generator</span>
+                </div>
+            </div>
+
+            <div class="scrollable-config">
+                <!-- Section 1: Target Location -->
+                <section class="config-section">
+                    <h2 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-icon"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                        Target Location
+                    </h2>
+                    
+                    <div class="input-group">
+                        <label for="address-search">Search Business Address</label>
+                        <div class="search-wrapper">
+                            <input type="text" id="address-search" placeholder="Type city or full address..." autocomplete="off">
+                            <button id="btn-search" title="Search Location">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            </button>
+                            <div id="search-suggestions" class="search-suggestions-dropdown hidden"></div>
+                        </div>
+                        <div id="search-status" class="search-status"></div>
+                    </div>
+
+                    <div class="lat-lng-grid">
+                        <div class="input-group">
+                            <label for="input-lat">Latitude</label>
+                            <input type="number" id="input-lat" step="any" placeholder="46.1680" value="46.1680">
+                        </div>
+                        <div class="input-group">
+                            <label for="input-lng">Longitude</label>
+                            <input type="number" id="input-lng" step="any" placeholder="8.7990" value="8.7990">
+                        </div>
+                    </div>
+                    <span class="help-text">* Tip: You can also click on the map or drag the center pin to set coordinates!</span>
+                </section>
+
+                <!-- Section 2: Business & Keywords -->
+                <section class="config-section">
+                    <h2 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-icon"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        Business & Keywords
+                    </h2>
+                    
+                    <div class="input-group">
+                        <label for="input-business-name">Business Name</label>
+                        <input type="text" id="input-business-name" placeholder="e.g. AELO Swiss Academy" value="AELO Swiss Academy">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="input-keywords">Keywords (One per line)</label>
+                        <textarea id="input-keywords" rows="5" placeholder="flight school&#10;pilot academy&#10;commercial pilot school&#10;learn to fly"></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="input-desc">Pin Description Template</label>
+                        <textarea id="input-desc" rows="3" placeholder="Use {keyword} and {business} placeholders...">Established in 1985, {business} is a top-tier commercial {keyword} based in Locarno, Switzerland.</textarea>
+                    </div>
+                </section>
+
+                <!-- Section 3: Pattern Geometry -->
+                <section class="config-section">
+                    <h2 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-icon"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+                        Pattern Configuration
+                    </h2>
+
+                    <div class="input-group">
+                        <label for="select-mode">Placement Mode</label>
+                        <select id="select-mode">
+                            <option value="radial" selected>Radial Pattern (Circle/Spiral)</option>
+                            <option value="boundary">City Border Grid (Inside Boundary)</option>
+                        </select>
+                    </div>
+
+                    <div class="lat-lng-grid">
+                        <div class="input-group" id="radial-type-wrapper">
+                            <label for="select-pattern">Pattern Layout</label>
+                            <select id="select-pattern">
+                                <option value="circles" selected>Concentric Circles</option>
+                                <option value="spiral">Archimedean Spiral</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="select-unit">Distance Unit</label>
+                            <select id="select-unit">
+                                <option value="km" selected>Kilometers (km)</option>
+                                <option value="mi">Miles (mi)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Circles Configuration -->
+                    <div id="circles-config-group">
+                        <div class="input-group">
+                            <div class="slider-header">
+                                <label for="slider-rings">Number of Rings</label>
+                                <span class="slider-val" id="val-rings">5</span>
+                            </div>
+                            <input type="range" id="slider-rings" min="1" max="25" value="5">
+                        </div>
+
+                        <div class="input-group">
+                            <div class="slider-header">
+                                <label for="slider-points-ring">Points per Ring</label>
+                                <span class="slider-val" id="val-points-ring">24</span>
+                            </div>
+                            <input type="range" id="slider-points-ring" min="4" max="100" value="24">
+                        </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="chk-stagger" checked>
+                            <label for="chk-stagger">Stagger Ring Angles</label>
+                        </div>
+                    </div>
+
+                    <!-- Spiral Configuration -->
+                    <div id="spiral-config-group" class="hidden">
+                        <div class="input-group">
+                            <div class="slider-header">
+                                <label for="slider-total-points">Total Pins</label>
+                                <span class="slider-val" id="val-total-points">120</span>
+                            </div>
+                            <input type="range" id="slider-total-points" min="10" max="1000" value="120">
+                        </div>
+
+                        <div class="input-group">
+                            <div class="slider-header">
+                                <label for="slider-rotations">Spiral Rotations</label>
+                                <span class="slider-val" id="val-rotations">4.0</span>
+                            </div>
+                            <input type="range" id="slider-rotations" min="0.5" max="15" step="0.5" value="4">
+                        </div>
+                    </div>
+
+                    <!-- City Boundary Grid Configuration -->
+                    <div id="boundary-config-group" class="hidden">
+                        <div class="input-group">
+                            <div class="slider-header">
+                                <label for="slider-grid-spacing" id="lbl-grid-spacing">Grid Pin Spacing (km)</label>
+                                <span class="slider-val" id="val-grid-spacing">2.0</span>
+                            </div>
+                            <input type="range" id="slider-grid-spacing" min="0.2" max="15.0" step="0.1" value="2.0">
+                        </div>
+                        <div id="boundary-helper-text" class="help-text" style="color: var(--color-warning);">
+                            * Note: Please search for a city first to load its border!
+                        </div>
+                    </div>
+
+                    <!-- Common Radius Configuration -->
+                    <div id="radius-config-group">
+                        <div class="input-group">
+                            <div class="slider-header">
+                                <label for="slider-min-radius" id="lbl-min-radius">Min Radius (km)</label>
+                                <span class="slider-val" id="val-min-radius">2.0</span>
+                            </div>
+                            <input type="range" id="slider-min-radius" min="0.1" max="50" step="0.1" value="2">
+                        </div>
+
+                        <div class="input-group">
+                            <div class="slider-header">
+                                <label for="slider-max-radius" id="lbl-max-radius">Max Radius (km)</label>
+                                <span class="slider-val" id="val-max-radius">10.0</span>
+                            </div>
+                            <input type="range" id="slider-max-radius" min="0.5" max="100" step="0.5" value="10">
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Export Section -->
+            <div class="export-actions">
+                <button id="btn-export-kml" class="btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Download KML (Styled Colors)
+                </button>
+                <button id="btn-export-csv" class="btn-secondary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Download CSV
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Display / Viewport -->
+        <main class="main-viewport">
+            <header class="viewport-header">
+                <h2>Interactive Map & Pattern Visualizer</h2>
+                <div class="header-controls">
+                    <button id="btn-reset-zoom" title="Recenter Map">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>
+                        Recenter View
+                    </button>
+                </div>
+            </header>
+
+            <!-- Map View Container -->
+            <div class="visualizer-container">
+                <div id="map" style="width: 100%; height: 100%;"></div>
+                
+                <!-- Map Legend / Overlays -->
+                <div class="canvas-overlay">
+                    <div id="scale-indicator">Unit: Kilometers</div>
+                    <div id="stats-total-pins">Pins: 120</div>
+                </div>
+            </div>
+
+            <!-- Statistics Panel & Data Table -->
+            <div class="data-preview-panel" id="data-preview-panel">
+                <div class="tabs-header">
+                    <div class="tabs-buttons-wrapper">
+                        <button class="tab-btn active" data-tab="tab-details">Generated Data Preview</button>
+                        <button class="tab-btn" data-tab="tab-stats">Distribution Stats</button>
+                    </div>
+                    <button id="btn-toggle-panel" title="Toggle Data Panel" class="toggle-panel-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon chevron-icon"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <span id="toggle-panel-text">Collapse</span>
+                    </button>
+                </div>
+
+                <div class="tab-content" id="tab-details">
+                    <div class="table-scroll-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Pin Title (Name)</th>
+                                    <th>Rotated Keyword</th>
+                                    <th>Latitude</th>
+                                    <th>Longitude</th>
+                                    <th>Distance</th>
+                                    <th>Layer / Ring Index</th>
+                                </tr>
+                            </thead>
+                            <tbody id="preview-table-body">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-content hidden" id="tab-stats">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">Total Generated Pins</span>
+                            <span class="stat-value" id="stat-total-count">0</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label" id="lbl-spacing">Radial Spacing</span>
+                            <span class="stat-value" id="stat-spacing">0.0 km</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label" id="lbl-area">Total Coverage Area</span>
+                            <span class="stat-value" id="stat-area">0.0 km²</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Approx. KML Size</span>
+                            <span class="stat-value" id="stat-size">0.0 KB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js"></script>
+</body>
+</html>
