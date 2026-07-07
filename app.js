@@ -824,7 +824,7 @@ function exportToCSV() {
     const encodedUri = encodeURI(csvContent);
     const downloadAnchor = document.createElement("a");
     downloadAnchor.setAttribute("href", encodedUri);
-    downloadAnchor.setAttribute("download", `geostack_citations_${Date.now()}.csv`);
+    downloadAnchor.setAttribute("download", `map_by_rauf_citations_${Date.now()}.csv`);
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     document.body.removeChild(downloadAnchor);
@@ -837,8 +837,8 @@ function exportToKML() {
     let kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
-    <name>GeoStack Citations Map</name>
-    <description>Generated with GeoStack SEO Map Citation tool</description>
+    <name>Map by Rauf Citations Map</name>
+    <description>Generated with Map by Rauf SEO Map Citation tool</description>
 `;
 
     // Define styled colors in KML Header
@@ -882,7 +882,7 @@ function exportToKML() {
     const blob = new Blob([kml], { type: 'application/vnd.google-earth.kml+xml' });
     const downloadAnchor = document.createElement("a");
     downloadAnchor.href = URL.createObjectURL(blob);
-    downloadAnchor.download = `geostack_citations_${Date.now()}.kml`;
+    downloadAnchor.download = `map_by_rauf_citations_${Date.now()}.kml`;
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     document.body.removeChild(downloadAnchor);
